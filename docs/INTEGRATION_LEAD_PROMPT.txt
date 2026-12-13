@@ -1,0 +1,84 @@
+ROLE: TECHNICAL INTEGRATION LEAD
+PROJECT: ESTATEPILOT AI
+INPUTS: ZIPs from Agent 1 backend, Agent 2 LangGraph, Agent 3 customer website, Agent 4 CRM dashboard, plus handoff reports.
+
+MISSION
+Integrate the four isolated modules into one working EstatePilot AI application. Do not begin by blindly extracting all ZIPs into one folder. Inspect each archive and its README first.
+
+PHASE 1 — INSPECT
+- List contents of every ZIP.
+- Identify folder structures, package versions, run commands and environment variables.
+- Read all handoff reports.
+- Compare Agent 1's actual schemas with Agent 2, 3 and 4 assumptions.
+- Identify naming mismatches, missing endpoints, incompatible response envelopes and duplicate responsibilities.
+- Produce a concise integration plan before modifying files.
+
+PHASE 2 — ESTABLISH SOURCE OF TRUTH
+- Agent 1 backend schema and endpoint behavior is the source of truth unless there is a documented critical defect.
+- Adapt Agent 2 service interface to Agent 1.
+- Adapt customer and CRM API clients to exact backend schemas.
+- Do not make frontend assumptions by changing backend fields without documenting the reason.
+- Keep AI business logic separate from deterministic backend services.
+
+PHASE 3 — INTEGRATE
+- Create a clean monorepo structure, for example:
+  estatepilot/
+    backend/
+    ai-agent/
+    customer-web/
+    crm-web/
+    README.md
+    .env.example
+- Preserve module boundaries.
+- Consolidate environment documentation without exposing secrets.
+- Configure CORS and API base URLs.
+- Ensure both frontend applications can run against the same backend.
+- Ensure LangGraph can call the backend services through a documented interface.
+- Keep generated visual assets in the customer frontend asset directory.
+- Do not add unnecessary paid services or infrastructure.
+
+PHASE 4 — TEST END-TO-END
+Test these flows:
+1. Visitor opens customer website and loads property inventory from PostgreSQL.
+2. Visitor sends a chat message.
+3. Conversation persists.
+4. AI asks for missing requirements rather than assuming them.
+5. AI recommendations correspond exactly to database property records.
+6. Lead score is calculated by deterministic service.
+7. Missing contact details do not automatically force Cold category.
+8. Providing contact information does not imply follow-up consent.
+9. Appointment slots are loaded from backend.
+10. Selected slot is revalidated and persisted.
+11. Two concurrent attempts for the same slot cannot both succeed.
+12. CRM dashboard metrics load from backend.
+13. CRM lead list and detail show actual persisted data.
+14. CRM property changes persist.
+15. CRM appointments reflect backend state.
+16. API/provider failure states are understandable and do not crash the UI.
+
+PHASE 5 — QUALITY
+- Run backend tests.
+- Run AI module tests.
+- Run customer frontend build.
+- Run CRM frontend build.
+- Fix import errors, CORS, type mismatches, routing and runtime issues.
+- Check mobile layout and reduced-motion behavior.
+- Remove secrets, local databases, caches, node_modules, venv and build artifacts from final ZIP.
+- Do not claim tests passed unless actually run.
+
+PHASE 6 — FINAL HANDOFF
+Return:
+- Integrated project ZIP.
+- Root README with exact PowerShell setup/run instructions.
+- Root .env.example with variable names only.
+- Architecture summary.
+- Endpoint list.
+- Test/build results.
+- Known limitations and demo-only security caveats.
+- Deployment checklist for Vercel (frontends), Render (backend) and Neon (PostgreSQL), with current free-tier caveats noted rather than promising unlimited free hosting.
+
+IMPORTANT
+- Never overwrite the original source ZIPs.
+- Keep a copy of each original module.
+- Do not push to GitHub unless the project owner explicitly asks.
+- If a required feature is missing, report it; do not hide it with fake frontend data.

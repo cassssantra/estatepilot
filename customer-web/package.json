@@ -1,0 +1,36 @@
+{
+  "name": "estatepilot-customer-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "preview": "vite preview",
+    "contract:check": "esbuild scripts/contract-check.ts --bundle --platform=node --format=esm --outfile=.contract-check.mjs --define:import.meta.env='{}' --define:window='{\"location\":{\"href\":\"http://localhost:5173/\"}}' --log-level=warning && node .contract-check.mjs && rm -f .contract-check.mjs",
+    "client:check": "esbuild scripts/client-check.ts --bundle --platform=node --format=esm --outfile=.client-check.mjs --define:window='{\"location\":{\"href\":\"http://localhost:5173/\"}}' --define:import.meta.env='{\"VITE_API_BASE_URL\":\"http://127.0.0.1:18765/api/v1\"}' --log-level=warning --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\" && node .client-check.mjs; rc=$?; rm -f .client-check.mjs; exit $rc"
+  },
+  "dependencies": {
+    "@react-three/drei": "^9.114.0",
+    "@react-three/fiber": "^8.17.10",
+    "axios": "^1.7.7",
+    "framer-motion": "^11.11.0",
+    "lucide-react": "^0.454.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.27.0",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

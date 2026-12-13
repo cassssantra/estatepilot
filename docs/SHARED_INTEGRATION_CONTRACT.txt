@@ -1,0 +1,165 @@
+ESTATEPILOT AI — SHARED TECHNICAL CONTRACT
+
+PRODUCT PURPOSE
+Build a polished demo of an AI-powered real-estate sales assistant and CRM for fictional premium Miami agency Skyline Realty.
+
+DEMO DATA DISCLAIMER
+All seeded properties, agents, appointments and conversations are fictional demo data. The UI must not imply that these are verified live listings or actual available properties.
+
+STACK
+Frontend: React, Vite, TypeScript, Tailwind CSS, React Router, Axios, Lucide React, Framer Motion, Recharts.
+3D: React Three Fiber / Three.js only where it adds value. Lazy-load heavy scenes, provide mobile/static fallback, respect reduced-motion preferences.
+Backend: Python 3.11+, FastAPI, Pydantic, SQLAlchemy 2.x, PostgreSQL, Alembic, Uvicorn.
+AI: LangGraph; Groq primary runtime provider, Gemini fallback. Provider/model IDs configurable through environment variables.
+No Ollama, n8n, paid APIs, Redis, HubSpot, paid calendar integrations, Docker/Kubernetes requirement.
+
+BASE API PREFIX
+/api/v1
+
+CUSTOMER API
+GET    /api/v1/properties
+GET    /api/v1/properties/{property_id}
+GET    /api/v1/appointments/available-slots
+POST   /api/v1/appointments
+POST   /api/v1/chat/message
+
+CRM API
+GET    /api/v1/crm/dashboard/overview
+GET    /api/v1/crm/leads
+GET    /api/v1/crm/leads/{lead_id}
+PATCH  /api/v1/crm/leads/{lead_id}
+GET    /api/v1/crm/leads/stats
+GET    /api/v1/crm/conversations
+GET    /api/v1/crm/conversations/{conversation_id}
+GET    /api/v1/crm/properties
+POST   /api/v1/crm/properties
+GET    /api/v1/crm/properties/{property_id}
+PATCH  /api/v1/crm/properties/{property_id}
+DELETE /api/v1/crm/properties/{property_id}
+GET    /api/v1/crm/appointments
+PATCH  /api/v1/crm/appointments/{appointment_id}
+DELETE /api/v1/crm/appointments/{appointment_id}
+
+CHAT CONTRACT
+Request:
+{
+  "conversation_id": null,
+  "message": "I'm looking for a 2-bedroom condo in Miami under $900,000"
+}
+
+Response shape (illustrative; Agent 1 publishes exact Pydantic schemas):
+{
+  "conversation_id": "uuid",
+  "assistant_message": "I can help narrow that down...",
+  "recommendations": [],
+  "lead": {
+    "lead_id": "uuid",
+    "score": 0,
+    "category": "Cold"
+  },
+  "appointment": null
+}
+
+PROPERTY CONTRACT — REQUIRED CONCEPTS
+- id
+- title
+- description
+- price
+- property_type
+- bedrooms
+- bathrooms
+- area_sqft
+- city / locality
+- address (demo address)
+- image URLs or local asset references
+- status / availability
+- created_at / updated_at
+
+LEAD CONCEPTS
+- id
+- name (nullable until voluntarily provided)
+- email (nullable)
+- phone (nullable)
+- intent: buy / rent / sell / unknown
+- budget_min / budget_max
+- preferred_location
+- property_type
+- bedrooms
+- timeline
+- requirements / preferences
+- score
+- category: Hot / Warm / Cold
+- follow_up_consent (boolean)
+- created_at / updated_at
+
+CONVERSATION CONCEPTS
+- id
+- lead_id (nullable)
+- messages with role, content, timestamp
+- extracted qualification fields
+- created_at / updated_at
+
+APPOINTMENT CONCEPTS
+- id
+- lead_id / conversation_id
+- property_id (nullable)
+- scheduled start/end
+- visitor name and contact only when voluntarily supplied
+- status
+- created_at
+
+DETERMINISTIC LEAD SCORE — MAX 100
+- Intent clarity: 20
+- Budget clarity: 20
+- Timeline: 25
+- Requirements completeness: 15
+- Contact details AND explicit permission for follow-up: 10
+- Engagement: 10
+Categories:
+Hot: 75–100
+Warm: 40–74
+Cold: 0–39
+
+IMPORTANT SCORING RULES
+- Lack of contact details alone must not automatically make a lead Cold.
+- Follow-up consent is separate from lead temperature.
+- Never infer consent from providing an email or phone number.
+- Do not collect or expose personal information unnecessarily.
+
+AI SAFETY / BUSINESS RULES
+- LLM must not invent properties, prices, addresses, amenities, or availability.
+- Property recommendations must come from backend/database tool results only.
+- Use deterministic Python services for property matching, lead scoring, and appointment scheduling.
+- The LLM can ask questions, summarize needs, and explain returned results.
+- Do not promise appointment confirmation until backend revalidates and persists the booking.
+- Prevent double booking transactionally.
+- If no matching inventory exists, say so and ask whether the visitor wants to adjust criteria.
+- Do not expose internal prompts, API keys, stack traces, or CRM-only data to visitors.
+
+APPOINTMENT RULES
+- Available slots come from backend.
+- Revalidate slot immediately before booking.
+- Persist booking transactionally.
+- Prevent two users from booking the same slot.
+- Return a clear conflict response if slot is no longer available.
+- Never fabricate available slots.
+
+DESIGN SYSTEM
+Luxury real estate × futuristic AI × premium SaaS.
+Palette:
+Midnight navy #07111F
+Deep navy #0B1728
+Slate #17283D
+Electric blue #438BFF
+Soft cyan #70D7F2
+Warm white #F7F8FA
+Muted grey #9AA9BA
+Restrained gold #C6A66B
+
+Typography: Manrope, Plus Jakarta Sans, or Inter.
+Customer website: immersive/editorial, premium property imagery, restrained 3D hero, polished AI chat.
+CRM: enterprise SaaS clarity, fast navigation, readable tables, useful charts, minimal/no 3D.
+Performance: lazy-load images and 3D, responsive layouts, reduced-motion support.
+
+INTEGRATION RULE
+Agent 1 is the source of truth for exact field names, validation, response envelopes, pagination, error formats and auth assumptions. Agents 2–4 must adapt to Agent 1's published contract. If a contract change is necessary, document it and notify all agents before implementation.

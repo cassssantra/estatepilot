@@ -1,0 +1,88 @@
+
+===== 1_buyer_to_booking =====
+
+VISITOR: I'm looking for a 2-bedroom condo in Miami under $900,000
+ASSISTANT: Here are demo listings that match what you've told me:
+• Demo Bayview Condo — $785,000 · 2 bd · 2 ba · 1,150 sqft · Brickell · status: available
+• Demo Palm Residence — $870,000 · 2 bd · 2.5 ba · 1,320 sqft · Edgewater · status: available
+
+What's your ideal timeline for moving?
+[lead=77/Hot recs=['prop-1', 'prop-2'] slots=[] appointment=None]
+
+VISITOR: Show me options
+ASSISTANT: Here are demo listings that match what you've told me:
+• Demo Bayview Condo — $785,000 · 2 bd · 2 ba · 1,150 sqft · Brickell · status: available
+• Demo Palm Residence — $870,000 · 2 bd · 2.5 ba · 1,320 sqft · Edgewater · status: available
+
+What's your ideal timeline for moving?
+[lead=77/Hot recs=['prop-1', 'prop-2'] slots=[] appointment=None]
+
+VISITOR: Demo Bayview Condo looks good, can I book a viewing of Demo Bayview Condo?
+ASSISTANT: Here are the available viewing times for Demo Bayview Condo:
+1. Mon 07 Jan, 10:00 AM
+2. Mon 07 Jan, 12:00 PM
+3. Mon 07 Jan, 2:00 PM
+Reply with the number of the slot you'd like and I'll try to reserve it.
+[lead=77/Hot recs=[] slots=['slot-1', 'slot-2', 'slot-3'] appointment=None]
+
+VISITOR: 2
+ASSISTANT: Your viewing is confirmed for Mon 07 Jan, 12:00 PM. Reference: appt-1.
+
+If you'd like, you can share a name and an email or phone number. This is completely optional. Separately, please tell me whether it's OK for our team to follow up with you.
+[lead=77/Hot recs=[] slots=[] appointment=appt-1]
+
+VISITOR: my name is Sam Lee, sam@example.com
+ASSISTANT: Thanks, I've noted your details. I'll only treat them as OK for follow-up if you tell me that's fine.
+
+What's your ideal timeline for moving?
+[lead=77/Hot recs=[] slots=[] appointment=None]
+
+VISITOR: yes, you can email me
+ASSISTANT: Thanks, I've noted that it's OK for the team to follow up.
+
+What's your ideal timeline for moving?
+[lead=77/Hot recs=[] slots=[] appointment=None]
+
+===== 2_no_match =====
+
+VISITOR: I'm looking for a 6-bedroom mansion in Miami under $100,000
+ASSISTANT: I couldn't find a matching demo listing for 6-bedroom in Miami under $100,000. Which would you like to adjust: budget, location, property type, or bedrooms?
+[lead=77/Hot recs=[] slots=[] appointment=None]
+
+VISITOR: Let's raise the budget to $3 million
+ASSISTANT: I couldn't find a matching demo listing for 6-bedroom in Miami under $3,000,000. Which would you like to adjust: budget, location, property type, or bedrooms?
+[lead=77/Hot recs=[] slots=[] appointment=None]
+
+===== 3_vague_visitor =====
+
+VISITOR: hello
+ASSISTANT: Hi! I'm the Skyline Realty AI assistant (this is a demo with fictional listings).
+
+Are you looking to buy, rent, or sell?
+[lead=none recs=[] slots=[] appointment=None]
+
+VISITOR: I want to rent
+ASSISTANT: Which area or neighbourhood do you prefer? What budget range are you working with?
+[lead=77/Hot recs=[] slots=[] appointment=None]
+
+VISITOR: A 2-bedroom in Brickell under $4,000 a month, ASAP
+ASSISTANT: I couldn't find a matching demo listing for 2-bedroom in Brickell under $4,000. Which would you like to adjust: budget, location, property type, or bedrooms?
+[lead=77/Hot recs=[] slots=[] appointment=None]
+
+===== 4_consent_declined =====
+
+VISITOR: buy a condo in Miami, jane@example.com
+ASSISTANT: Here are demo listings that match what you've told me:
+• Demo Bayview Condo — $785,000 · 2 bd · 2 ba · 1,150 sqft · Brickell · status: available
+• Demo Palm Residence — $870,000 · 2 bd · 2.5 ba · 1,320 sqft · Edgewater · status: available
+
+What budget range are you working with? What's your ideal timeline for moving?
+
+Is it OK for our team to follow up with you using the details you shared? That's entirely your choice.
+[lead=77/Hot recs=['prop-1', 'prop-2'] slots=[] appointment=None]
+
+VISITOR: please don't contact me
+ASSISTANT: No problem, I won't ask about follow-up again.
+
+What budget range are you working with? What's your ideal timeline for moving?
+[lead=77/Hot recs=[] slots=[] appointment=None]
