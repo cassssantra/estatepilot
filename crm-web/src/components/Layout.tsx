@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CalendarClock, LayoutDashboard, Building2, Menu, MessagesSquare, Users, X, Info } from 'lucide-react';
+import { useAuth } from '../auth/AuthContext';
+import { CalendarClock, LayoutDashboard, Building2, Menu, MessagesSquare, Users, X, Info, LogOut } from 'lucide-react';
 
 const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -15,6 +16,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
+  const { username, logout } = useAuth();
   const links = (
     <nav className="flex flex-col gap-1 px-3" aria-label="Main">
       {nav.map(({ to, label, icon: Icon, end }) => (
@@ -30,6 +32,15 @@ export default function Layout() {
           <Icon className="h-4 w-4" aria-hidden /> {label}
         </NavLink>
       ))}
+      <div className="mt-4 border-t border-slate-600/60 px-3 pt-4">
+        <p className="mb-2 truncate text-xs text-muted">Signed in as <span className="font-semibold text-warm">{username}</span></p>
+        <button
+          onClick={logout}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-slate/60 hover:text-warm"
+        >
+          <LogOut className="h-4 w-4" aria-hidden /> Sign out
+        </button>
+      </div>
     </nav>
   );
   const brand = (
@@ -72,8 +83,8 @@ export default function Layout() {
         <div className="flex flex-wrap items-center gap-2 border-b border-gold/30 bg-gold/10 px-4 py-2 text-xs text-gold" role="note">
           <Info className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span>
-            Demo environment: all properties, leads, agents, appointments and conversations are fictional. This demo CRM has no
-            authentication — do not enter real personal data.
+            Demo environment: all properties, leads, agents, appointments and conversations are fictional. Do not enter real personal
+            data.
           </span>
         </div>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">

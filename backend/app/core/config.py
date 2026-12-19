@@ -30,6 +30,16 @@ class Settings(BaseSettings):
     AI_AGENT_URL: str = ""
     AI_AGENT_TIMEOUT_SECONDS: int = 50
 
+    # --- CRM admin authentication (fail-closed: empty values disable login) ---
+    ADMIN_USERNAME: str = ""
+    # Provide EITHER a PBKDF2 hash (recommended; see scripts/hash_password.py) OR a plain password (dev only).
+    ADMIN_PASSWORD_HASH: str = ""
+    ADMIN_PASSWORD: str = ""
+    JWT_SECRET: str = ""  # >= 32 random chars, e.g. `python -c "import secrets;print(secrets.token_urlsafe(48))"`
+    JWT_EXPIRE_MINUTES: int = 480
+    # Shared secret for trusted internal services (the AI agent) calling /crm/* without a user login.
+    SERVICE_API_KEY: str = ""
+
     APPOINTMENT_TIMEZONE: str = "America/New_York"
     APPOINTMENT_SLOT_DURATION_MINUTES: int = 60
     APPOINTMENT_DAY_START_HOUR: int = 9

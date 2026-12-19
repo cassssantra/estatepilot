@@ -25,3 +25,11 @@ export const ASSET_BASE_URL: string = (() => {
     return '';
   }
 })();
+
+/**
+ * Public URL of the CRM dashboard (separate app, `crm-web`). Used by the "Admin Login" tab.
+ * Example: https://estatepilot-crm.vercel.app  (dev default: http://localhost:5174)
+ */
+export const CRM_URL: string = (
+  (import.meta.env.VITE_CRM_URL as string | undefined) ?? 'http://localhost:5174'
+).replace(/\/$/, '');

@@ -22,7 +22,7 @@ def create_app() -> FastAPI:
         description=(
             "Backend API for Skyline Realty (Miami) — EstatePilot AI Sales Assistant & CRM Demo. "
             "All seeded listings, leads, conversations, and appointments are fictional demo data. "
-            "Demo limitation: CRM endpoints are unauthenticated in this demo build."
+            "CRM endpoints require admin sign-in (POST /api/v1/auth/login)."
         ),
         openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
         docs_url="/docs",

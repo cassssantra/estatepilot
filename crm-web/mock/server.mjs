@@ -284,6 +284,16 @@ createServer((req, res) => {
     try {
       const path = url.pathname === '/health' ? '/health' : url.pathname.startsWith(P) ? url.pathname.slice(P.length) : null;
       if (path === null) throw notFound('Route');
+      // Mock auth: demo credentials admin / admin (dev only). Mirrors the real backend's contract.
+      if (path === '/auth/login' && req.method === 'POST') {
+        const b = raw ? JSON.parse(raw) : {};
+        if (b.username === 'admin' && b.password === 'admin') return send(200, { access_token: 'mock-token', token_type: 'bearer', expires_in: 28800, username: 'admin' });
+        return send(401, { error: { code: 'INVALID_CREDENTIALS', message: 'Incorrect username or password.', details: null } });
+      }
+      if (path !== '/health' && req.headers.authorization !== 'Bearer mock-token') {
+        return send(401, { error: { code: 'UNAUTHORIZED', message: 'Authentication required.', details: null } });
+      }
+      if (path === '/auth/me') return send(200, { username: 'admin', role: 'admin' });
       const out = route(req.method, path, url.searchParams, raw ? JSON.parse(raw) : {});
       Array.isArray(out) && typeof out[0] === 'number' ? send(out[0], out[1]) : send(200, out);
     } catch (e) {

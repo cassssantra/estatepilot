@@ -4,7 +4,7 @@ A unified demo application for the fictional premium Miami agency **Skyline Real
 
 > **Demo data:** Seeded properties, agents, leads, appointments and conversations are fictional. They are not verified live listings or actual availability.
 >
-> **Security warning:** The demo CRM API has no authentication/authorization. Do not expose it publicly or enter real personal data until authentication, authorization, rate limiting and production security controls are implemented.
+> **Security note:** The CRM is protected by a single-admin login (username + password → JWT). Set the `ADMIN_*`, `JWT_SECRET` and `SERVICE_API_KEY` variables (see section 5b) before use. It is still a demo: there is no multi-user/RBAC, password reset or audit log, so do not enter real personal data without a full security review.
 
 ## 1. Architecture
 
@@ -132,6 +132,20 @@ The root `.env.example` is the consolidated reference. Each service also has its
 
 Never commit `.env` files. Never place provider keys or database credentials in frontend `VITE_*` variables. Frontend environment variables are public and bundled into browser assets.
 
+### 5b. Admin login (CRM)
+
+The customer site's **Admin Login** tab opens the CRM (`VITE_CRM_URL` in `customer-web/.env`), which shows a sign-in screen. Configure these in `backend/.env`:
+
+```
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD_HASH=<output of: python scripts/hash_password.py>   # recommended
+ADMIN_PASSWORD=                                                    # dev-only alternative
+JWT_SECRET=<python -c "import secrets;print(secrets.token_urlsafe(48))">
+SERVICE_API_KEY=<random string>   # must also be set in ai-agent/.env
+```
+
+If `ADMIN_USERNAME`, a password/hash or a 32+ character `JWT_SECRET` is missing, login returns 503 and every `/crm/*` route stays locked (fail-closed). The AI service authenticates to `/crm/*` with the `X-Service-Key` header, so it needs the same `SERVICE_API_KEY`. Login attempts are limited to 5 failures per IP per 5 minutes (in-memory, per process).
+
 ## 6. API surface
 
 Base prefix: `/api/v1`
@@ -143,7 +157,12 @@ Base prefix: `/api/v1`
 - `POST /appointments`
 - `POST /chat/message`
 
-### CRM endpoints
+### Auth endpoints
+
+- `POST /auth/login` — `{username, password}` → `{access_token, token_type, expires_in, username}`
+- `GET /auth/me` — validate the current bearer token
+
+### CRM endpoints (require `Authorization: Bearer <token>` or `X-Service-Key`)
 - `GET /crm/dashboard/overview`
 - `GET /crm/leads`
 - `GET /crm/leads/{lead_id}`
@@ -232,7 +251,7 @@ Hosting free tiers, quotas, sleeping behavior, build limits and database limits 
 
 ## 10. Known limitations
 
-1. CRM endpoints currently have no authentication or authorization. Public deployment is unsafe until protected.
+1. CRM auth is a single shared admin account (no per-user accounts, RBAC, MFA, password reset or audit log). The login rate limit is in-memory and per process.
 2. All seeded inventory and CRM records are fictional demo data.
 3. No real estate feed, MLS integration, payment processing, mortgage underwriting or legal advice is included.
 4. Customer image URLs may fall back to local SVG placeholders when no real image asset is served.

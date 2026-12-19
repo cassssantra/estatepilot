@@ -163,6 +163,12 @@ class Agent1Gateway:
         self.session_factory = session_factory
         self.services = services
 
+    @staticmethod
+    def _auth_headers() -> dict[str, str]:
+        """Shared secret that lets this service call the protected /crm/* endpoints."""
+        key = os.environ.get("SERVICE_API_KEY", "")
+        return {"X-Service-Key": key} if key else {}
+
     def _service_fn(self, name: str):
         if self.services is None:
             return None
@@ -180,7 +186,7 @@ class Agent1Gateway:
         url = self._url(path)
         try:
             async with httpx.AsyncClient(timeout=self.timeout, transport=self.transport) as client:
-                resp = await client.request(method, url, params=clean_params or None, json=json)
+                resp = await client.request(method, url, params=clean_params or None, json=json, headers=self._auth_headers())
         except httpx.HTTPError as exc:
             raise BackendUnavailableError(f"Agent 1 backend request failed: {type(exc).__name__}") from None
         if resp.status_code >= 500:

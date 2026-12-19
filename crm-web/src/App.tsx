@@ -2,7 +2,9 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes, Link } from 'react-router-dom';
 import Layout from './components/Layout';
 import { Loading } from './components/ui';
+import RequireAuth from './auth/RequireAuth';
 
+const Login = lazy(() => import('./pages/Login'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Leads = lazy(() => import('./pages/Leads'));
 const LeadDetail = lazy(() => import('./pages/LeadDetail'));
@@ -25,6 +27,8 @@ export default function App() {
   return (
     <Suspense fallback={<Loading />}>
       <Routes>
+        <Route path="login" element={<Login />} />
+        <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
           <Route path="leads" element={<Leads />} />
@@ -34,6 +38,7 @@ export default function App() {
           <Route path="properties" element={<Properties />} />
           <Route path="appointments" element={<Appointments />} />
           <Route path="*" element={<NotFound />} />
+        </Route>
         </Route>
       </Routes>
     </Suspense>

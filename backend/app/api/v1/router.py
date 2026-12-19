@@ -5,7 +5,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
-from app.api.v1 import appointments, chat, crm, properties
+from app.api.v1 import appointments, auth, chat, crm, properties
 from app.core.config import get_settings
 from app.schemas.common import HealthResponse
 
@@ -13,6 +13,7 @@ api_router = APIRouter()
 api_router.include_router(properties.router)
 api_router.include_router(appointments.router)
 api_router.include_router(chat.router)
+api_router.include_router(auth.router)
 api_router.include_router(crm.router)
 
 

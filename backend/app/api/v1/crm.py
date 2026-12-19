@@ -1,4 +1,4 @@
-"""CRM API endpoints (demo-open without production auth; explicitly documented)."""
+"""CRM API endpoints. Every route requires an admin JWT or the internal service key."""
 
 from datetime import datetime
 from typing import Literal
@@ -7,7 +7,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_db
+from app.api.deps import get_db, require_crm_access
 from app.schemas.appointment import AppointmentResponse, AppointmentUpdate
 from app.schemas.common import DeleteResponse, PaginatedResponse
 from app.schemas.conversation import ConversationDetailResponse, ConversationSummaryResponse
@@ -38,7 +38,7 @@ from app.services.property_service import (
     update_property,
 )
 
-router = APIRouter(prefix="/crm", tags=["CRM"])
+router = APIRouter(prefix="/crm", tags=["CRM"], dependencies=[Depends(require_crm_access)])
 
 
 @router.get("/dashboard/overview", response_model=DashboardOverviewResponse)

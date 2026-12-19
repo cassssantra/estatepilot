@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Lock, Menu, X } from 'lucide-react';
+import { CRM_URL } from '../../api/config';
 import FloatingConcierge from '../chat/FloatingConcierge';
 import { cx } from '../../lib/format';
 
@@ -21,6 +22,23 @@ function Logo() {
       </svg>
       <span className="text-sm font-bold tracking-[0.18em]">SKYLINE REALTY</span>
     </Link>
+  );
+}
+
+function AdminLoginLink({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <a
+      href={`${CRM_URL}/`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cx(
+        'inline-flex items-center gap-1.5 text-sm transition hover:text-warm',
+        mobile ? 'rounded-xl px-3 py-3 text-base text-gold hover:bg-white/5' : 'rounded-full border border-gold/40 px-3.5 py-1.5 text-gold',
+      )}
+    >
+      <Lock className="h-3.5 w-3.5" aria-hidden />
+      Admin Login
+    </a>
   );
 }
 
@@ -59,6 +77,7 @@ function Header() {
               {n.label}
             </NavLink>
           ))}
+          <AdminLoginLink />
         </nav>
         <button
           className="rounded-full p-2 md:hidden"
@@ -82,6 +101,7 @@ function Header() {
               {n.label}
             </NavLink>
           ))}
+          <AdminLoginLink mobile />
         </nav>
       )}
     </header>

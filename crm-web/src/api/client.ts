@@ -1,13 +1,31 @@
 import axios from 'axios';
+import { getToken, notifyAuthExpired } from '../auth/session';
 
 const baseURL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
-const token = import.meta.env.VITE_API_TOKEN as string | undefined;
 
 export const http = axios.create({
   baseURL,
   timeout: 15000,
-  headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  headers: { Accept: 'application/json' },
 });
+
+// Attach the admin session token to every request.
+http.interceptors.request.use((config) => {
+  const t = getToken();
+  if (t) config.headers.Authorization = `Bearer ${t}`;
+  return config;
+});
+
+// A 401 on any non-login call means the session expired: sign the user out.
+http.interceptors.response.use(
+  (r) => r,
+  (err) => {
+    if (axios.isAxiosError(err) && err.response?.status === 401 && !String(err.config?.url).includes('/auth/login')) {
+      notifyAuthExpired();
+    }
+    return Promise.reject(err);
+  },
+);
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
