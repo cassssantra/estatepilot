@@ -4,6 +4,10 @@ import { Eye, EyeOff, Lock } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { errorMessage } from '../api/client';
 
+// These are intentionally public credentials for an isolated demo deployment only.
+const demoUsername = (import.meta.env.VITE_DEMO_USERNAME as string | undefined)?.trim() || '';
+const demoPassword = (import.meta.env.VITE_DEMO_PASSWORD as string | undefined) || '';
+
 export default function Login() {
   const { username: signedIn, login } = useAuth();
   const navigate = useNavigate();
@@ -50,6 +54,38 @@ export default function Login() {
           </h1>
           <p className="mt-1 text-sm text-muted">Admin sign in · Skyline Realty</p>
         </div>
+
+        {demoUsername && demoPassword && (
+          <section aria-label="Demo login credentials" className="space-y-3 rounded-xl border border-gold/40 bg-gold/10 p-4">
+            <div>
+              <h2 className="text-sm font-bold text-gold">Try the CRM demo</h2>
+              <p className="mt-1 text-xs text-muted">Use these demo credentials to explore the dashboard.</p>
+            </div>
+            <dl className="space-y-2 text-sm">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-muted">Username</dt>
+                <dd className="break-all text-right font-mono font-semibold text-warm">{demoUsername}</dd>
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <dt className="text-muted">Password</dt>
+                <dd className="break-all text-right font-mono font-semibold text-warm">{demoPassword}</dd>
+              </div>
+            </dl>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setUsername(demoUsername);
+                setPassword(demoPassword);
+                setError(null);
+              }}
+              className="w-full rounded-lg border border-gold/50 px-3 py-2 text-sm font-bold text-gold transition hover:bg-gold/10 disabled:opacity-50"
+            >
+              Use demo credentials
+            </button>
+            <p className="text-xs text-muted">Demo data only. Please do not enter real client information.</p>
+          </section>
+        )}
 
         {error && (
           <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
