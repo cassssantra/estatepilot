@@ -1,58 +1,77 @@
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import SmartImage from '../ui/SmartImage';
-import HeroVisual from './HeroVisual';
-import { ASSETS } from '../../lib/assets';
+import { useState, type PointerEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, MapPin, Search, Sparkles } from 'lucide-react';
+import { PHOTOS } from '../../lib/assets';
 import { useChat } from '../chat/ChatContext';
 import { useReducedMotionPref } from '../../hooks/useReducedMotion';
 
+const SLIDES = [
+  { image: PHOTOS.sunset, label: 'Architecture after hours', alt: 'Modern residence with illuminated glass facade and pool at twilight' },
+  { image: PHOTOS.dusk, label: 'A different perspective', alt: 'Contemporary multi-level residence at blue hour' },
+  { image: PHOTOS.miami, label: 'The Miami skyline', alt: 'Miami waterfront and high-rise buildings' },
+];
+
 export default function Hero() {
   const { setOpen } = useChat();
+  const navigate = useNavigate();
   const reduced = useReducedMotionPref();
-  const fade = (delay: number) =>
-    reduced
-      ? {}
-      : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, delay } };
-
+  const [slide, setSlide] = useState(0);
+  const [query, setQuery] = useState('');
+  const [listing, setListing] = useState('');
+  const change = (direction: number) => setSlide((s) => (s + direction + SLIDES.length) % SLIDES.length);
+  function move(e: PointerEvent<HTMLElement>) {
+    if (reduced || e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--hero-x', `${((e.clientX - r.left) / r.width - .5) * 16}px`);
+    e.currentTarget.style.setProperty('--hero-y', `${((e.clientY - r.top) / r.height - .5) * 10}px`);
+  }
+  function reset(e: PointerEvent<HTMLElement>) {
+    e.currentTarget.style.setProperty('--hero-x', '0px');
+    e.currentTarget.style.setProperty('--hero-y', '0px');
+  }
   return (
-    <section className="relative isolate flex min-h-[100dvh] items-end overflow-hidden pb-16 pt-32 sm:items-center sm:pb-24">
-      <div className="absolute inset-0 -z-10">
-        <SmartImage
-          src={ASSETS.hero.generated}
-          fallback={ASSETS.hero.placeholder}
-          alt=""
-          eager
-          className="opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/60 to-midnight/20" />
-        <div className="absolute inset-0 bg-gradient-to-r from-midnight/90 via-midnight/40 to-transparent" />
+    <section className="editorial-hero" onPointerMove={move} onPointerLeave={reset} aria-label="Skyline Realty">
+      <div className="hero-media">
+        <AnimatePresence initial={false}>
+          <motion.img key={slide} src={SLIDES[slide].image} alt={SLIDES[slide].alt}
+            initial={{ opacity: reduced ? 1 : 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : .75 }} className="hero-photo" fetchPriority={slide === 0 ? 'high' : 'auto'} />
+        </AnimatePresence>
       </div>
-      <HeroVisual />
-
-      <div className="container-x relative">
-        <motion.p {...fade(0)} className="eyebrow">
-          Miami · Skyline Realty
-        </motion.p>
-        <motion.h1
-          {...fade(0.08)}
-          className="mt-5 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
-        >
-          Find the Miami home that fits your life.
-        </motion.h1>
-        <motion.p {...fade(0.16)} className="mt-6 max-w-xl text-base leading-relaxed text-warm/80 sm:text-lg">
-          Browse a curated collection, or simply tell our AI concierge what you need. It searches the
-          Skyline inventory for you and books a private visit — only with times our system confirms.
-        </motion.p>
-        <motion.div {...fade(0.24)} className="mt-9 flex flex-wrap gap-3">
-          <button className="btn-primary" onClick={() => setOpen(true)}>
-            <Sparkles className="h-4 w-4" aria-hidden /> Talk to the concierge
-          </button>
-          <Link to="/properties" className="btn-ghost">
-            Browse properties <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+      <div className="hero-scrim" />
+      <div className="hero-inner container-x">
+        <div className="hero-kicker"><MapPin size={14} aria-hidden /> Miami, Florida <span /></div>
+        <motion.div initial={reduced ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="hero-content">
+          <div>
+            <h1>Find your<br />kind of <em>extraordinary.</em></h1>
+          </div>
+          <div className="hero-aside">
+            <p>A considered collection of Miami residences, with a personal AI concierge to bring your next home into focus.</p>
+            <button className="btn-primary" onClick={() => setOpen(true)}><Sparkles size={17} aria-hidden /> Meet your concierge <ArrowUpRight size={16} aria-hidden /></button>
+            <Link to="/properties" className="editorial-link">Explore the collection <ArrowUpRight size={17} aria-hidden /></Link>
+          </div>
         </motion.div>
-        <p className="mt-8 text-xs text-muted">Demo experience · all properties are fictional.</p>
+        <form className="hero-search" role="search" aria-label="Search properties" onSubmit={(e) => {
+          e.preventDefault();
+          const params = new URLSearchParams();
+          if (query.trim()) params.set('q', query.trim());
+          if (listing) params.set('listing', listing);
+          navigate(`/properties${params.size ? '?' + params.toString() : ''}`);
+        }}>
+          <label><span>Location or keyword</span><div><MapPin size={17} aria-hidden /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Brickell, Miami Beach…" /></div></label>
+          <label><span>I'm interested in</span><select value={listing} onChange={(e) => setListing(e.target.value)}><option value="">Buy or rent</option><option value="sale">Buying a home</option><option value="rent">Renting a home</option></select></label>
+          <button className="btn-primary" type="submit"><Search size={17} aria-hidden /> Find properties <ArrowRight size={17} aria-hidden /></button>
+        </form>
+        <div className="hero-bottom">
+          <a href="#featured-heading" className="hero-scroll"><ArrowDown size={16} aria-hidden /> Explore residences</a>
+          <span className="hero-photo-caption">Illustrative architecture · fictional inventory</span>
+          <div className="hero-controls" aria-label="Hero photographs">
+            <button onClick={() => change(-1)} aria-label="Previous photograph"><ChevronLeft size={19} /></button>
+            <span aria-live="polite">{String(slide + 1).padStart(2, '0')} / 0{SLIDES.length}<span className="sr-only"> — {SLIDES[slide].label}</span></span>
+            <button onClick={() => change(1)} aria-label="Next photograph"><ChevronRight size={19} /></button>
+          </div>
+        </div>
       </div>
     </section>
   );

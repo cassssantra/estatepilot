@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Maximize2, MessageCircle, X } from 'lucide-react';
+import { Maximize2, Sparkles, X } from 'lucide-react';
 import { useChat } from './ChatContext';
 import ChatWindow from './ChatWindow';
 import { useReducedMotionPref } from '../../hooks/useReducedMotion';
@@ -38,13 +38,13 @@ export default function FloatingConcierge() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-x-3 bottom-24 z-50 flex h-[min(620px,calc(100dvh-8rem))] flex-col overflow-hidden rounded-3xl border border-white/15 bg-deep shadow-lift sm:inset-x-auto sm:right-6 sm:w-[400px]"
+            className="floating-panel fixed inset-x-3 bottom-24 z-50 flex h-[min(620px,calc(100dvh-8rem))] flex-col overflow-hidden rounded-3xl border border-white/15 bg-deep shadow-lift sm:inset-x-auto sm:right-6 sm:w-[400px]"
           >
             <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <div>
+              <div className="flex items-center gap-3"><span className="concierge-orb"><Sparkles size={19} aria-hidden /></span><div>
                 <p className="text-sm font-semibold">Skyline Concierge</p>
                 <p className="text-[11px] text-muted">AI assistant · demo</p>
-              </div>
+              </div></div>
               <div className="flex items-center gap-1">
                 <Link
                   to="/concierge"
@@ -73,9 +73,9 @@ export default function FloatingConcierge() {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={open ? 'Close AI concierge' : 'Open AI concierge'}
-        className="fixed bottom-6 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-electric px-5 text-sm font-semibold text-white shadow-lift transition hover:bg-[#5a9bff] sm:right-6"
+        className="floating-trigger"
       >
-        {open ? <X className="h-5 w-5" aria-hidden /> : <MessageCircle className="h-5 w-5" aria-hidden />}
+        {open ? <X className="h-5 w-5" aria-hidden /> : <Sparkles className="h-5 w-5" aria-hidden />}
         <span className="hidden sm:inline">{open ? 'Close' : 'Ask the concierge'}</span>
       </button>
     </>

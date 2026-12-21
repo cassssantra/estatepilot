@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Bath, BedDouble, MapPin, Maximize2 } from 'lucide-react';
 import { useProperty } from '../hooks/useProperties';
 import { formatPrice, propertyTypeLabel, statusLabel } from '../lib/format';
-import { ASSETS } from '../lib/assets';
+import { listingImage, propertyPhoto } from '../lib/assets';
 import SmartImage from '../components/ui/SmartImage';
 import OfflineBanner from '../components/ui/OfflineBanner';
 import { DetailSkeleton } from '../components/ui/Skeletons';
@@ -40,10 +40,11 @@ export default function PropertyDetailPage() {
     );
   }
 
-  const gallery = p.images.length > 0 ? p.images : [''];
+  const realImages = p.images.filter(src => Boolean(listingImage(src)));
+  const gallery = realImages.length > 0 ? realImages.slice(0, 3) : p.isDemo ? ['', '', ''] : [''];
 
   return (
-    <div className="container-x pb-24 pt-28">
+    <div className="container-x detail-page pb-24 pt-28">
       <Link to="/properties" className="inline-flex items-center gap-2 text-sm text-muted hover:text-warm">
         <ArrowLeft className="h-4 w-4" aria-hidden /> All properties
       </Link>
@@ -54,23 +55,24 @@ export default function PropertyDetailPage() {
         </div>
       )}
 
-      <div className={`mt-6 grid gap-3 ${gallery.length > 1 ? 'md:grid-cols-3' : ''}`}>
+      <div className={`detail-gallery mt-6 ${gallery.length > 1 ? 'detail-gallery-multi' : ''}`}>
         {gallery.slice(0, 3).map((src, i) => (
           <div
             key={src || i}
-            className={`overflow-hidden rounded-3xl ${i === 0 && gallery.length > 1 ? 'md:col-span-2 aspect-[16/10]' : 'aspect-[16/10]'}`}
+            className="detail-photo"
           >
-            <SmartImage src={src || undefined} fallback={ASSETS.featured[i % 3].placeholder} alt={`${p.title} — photo ${i + 1}`} eager={i === 0} />
+            <SmartImage src={src || undefined} fallback={propertyPhoto(p, i)} alt={p.isDemo ? `Illustrative residence photo ${i + 1}` : `${p.title} — photo ${i + 1}`} eager={i === 0} />
           </div>
         ))}
       </div>
 
+      {p.isDemo && <p className="mt-3 text-xs text-muted">Illustrative stock photography · not photographs of the actual fictional residence.</p>}
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div>
           <p className="eyebrow">
             {propertyTypeLabel(p.propertyType)} · {p.listingType === 'rent' ? 'For rent' : 'For sale'}
           </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{p.title}</h1>
+          <h1 className="detail-title mt-3">{p.title}</h1>
           <p className="mt-4 text-3xl font-bold text-gold">{formatPrice(p.price, p.listingType)}</p>
           <p className="mt-3 flex items-center gap-2 text-muted">
             <MapPin className="h-4 w-4" aria-hidden />
@@ -78,7 +80,7 @@ export default function PropertyDetailPage() {
             {p.isDemo && <span className="text-xs">(demo address)</span>}
           </p>
 
-          <dl className="mt-8 grid grid-cols-3 gap-4 rounded-2xl border border-white/10 bg-deep p-5">
+          <dl className="detail-specs mt-8 grid grid-cols-3 gap-4 p-5">
             <div>
               <dt className="flex items-center gap-1.5 text-xs text-muted"><BedDouble className="h-4 w-4" aria-hidden /> Bedrooms</dt>
               <dd className="mt-1 text-xl font-semibold">{p.bedrooms ?? '—'}</dd>

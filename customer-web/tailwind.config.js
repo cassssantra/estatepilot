@@ -4,21 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        midnight: '#07111F',
-        deep: '#0B1728',
-        slate: { DEFAULT: '#17283D' },
-        electric: '#438BFF',
-        cyan: { soft: '#70D7F2' },
-        warm: '#F7F8FA',
-        muted: '#9AA9BA',
-        gold: '#C6A66B',
+        midnight: '#10110f',
+        deep: '#191b18',
+        slate: { DEFAULT: '#282a26' },
+        electric: '#9d763e',
+        cyan: { soft: '#a3cdb9' },
+        warm: '#f6f3eb',
+        muted: '#acafa5',
+        gold: '#d9b981',
       },
       fontFamily: {
         sans: ['Manrope', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      boxShadow: {
-        lift: '0 24px 60px -24px rgba(0,0,0,0.6)',
-      },
+      boxShadow: { lift: '0 24px 60px -24px rgba(0,0,0,0.6)' },
     },
   },
   plugins: [],

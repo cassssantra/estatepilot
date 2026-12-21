@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useProperties } from '../../hooks/useProperties';
 import PropertyCard from '../properties/PropertyCard';
 import { GridSkeleton } from '../ui/Skeletons';
@@ -21,16 +21,17 @@ export default function FeaturedProperties() {
   const items = (data?.items ?? []).slice(0, 3);
 
   return (
-    <section className="container-x py-24" aria-labelledby="featured-heading">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className="collection-section" aria-labelledby="featured-heading">
+      <div className="container-x">
+      <div className="section-heading">
         <div>
-          <p className="eyebrow">Featured</p>
-          <h2 id="featured-heading" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Selected residences
+          <p className="eyebrow">The collection</p>
+          <h2 id="featured-heading">
+            Residences with <em>character.</em>
           </h2>
         </div>
-        <Link to="/properties" className="inline-flex items-center gap-2 text-sm text-muted hover:text-warm">
-          View all <ArrowRight className="h-4 w-4" aria-hidden />
+        <Link to="/properties" className="editorial-link">
+          Explore all properties <ArrowUpRight size={18} aria-hidden />
         </Link>
       </div>
 
@@ -45,7 +46,7 @@ export default function FeaturedProperties() {
         )}
         {loading && <GridSkeleton />}
         {!loading && items.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="collection-grid">
             {items.map((p, i) => (
               <PropertyCard key={p.id} property={p} fallbackIndex={i} />
             ))}
@@ -54,6 +55,7 @@ export default function FeaturedProperties() {
         {!loading && !error && items.length === 0 && (
           <p className="text-muted">No properties are listed right now.</p>
         )}
+      </div>
       </div>
     </section>
   );

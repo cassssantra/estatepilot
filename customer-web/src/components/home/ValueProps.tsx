@@ -1,34 +1,25 @@
-import { CalendarCheck, Compass, ShieldCheck } from 'lucide-react';
+import { CalendarCheck, Compass, ShieldCheck, Sparkles, ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const ITEMS = [
-  {
-    icon: Compass,
-    title: 'Ask in plain language',
-    body: 'Describe budget, neighbourhood and must-haves. The concierge narrows the search for you.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Grounded in real inventory',
-    body: 'Every recommendation is returned by the Skyline system, never invented by the AI.',
-  },
-  {
-    icon: CalendarCheck,
-    title: 'Visits you can trust',
-    body: 'A time is only confirmed once our booking service has checked and saved it.',
-  },
+  { icon: Compass, title: 'Discover', body: 'Tell us about your lifestyle, budget and the neighbourhood you have in mind.' },
+  { icon: ShieldCheck, title: 'Find your fit', body: 'Explore residences matched to your preferences from the Skyline demo inventory.' },
+  { icon: CalendarCheck, title: 'Make it personal', body: 'Request a private viewing at a time confirmed by our booking system.' },
 ];
 
 export default function ValueProps() {
   return (
-    <section className="border-y border-white/10 bg-deep" aria-label="How it works">
-      <div className="container-x grid gap-10 py-16 md:grid-cols-3">
-        {ITEMS.map(({ icon: Icon, title, body }) => (
-          <div key={title}>
-            <Icon className="h-6 w-6 text-cyan-soft" aria-hidden />
-            <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-          </div>
-        ))}
+    <section className="journey-section" aria-labelledby="journey-heading">
+      <div className="container-x">
+        <div className="section-heading">
+          <div><p className="eyebrow"><Sparkles size={15} aria-hidden /> Powered by thoughtful technology</p><h2 id="journey-heading">Your search. <em>Simplified.</em></h2></div>
+          <Link to="/concierge" className="editorial-link">Discover the concierge <ArrowUpRight size={18} aria-hidden /></Link>
+        </div>
+        <div className="journey-grid">
+          {ITEMS.map(({ icon: Icon, title, body }) => (
+            <div className="journey-card" key={title}><Icon size={30} strokeWidth={1.5} aria-hidden /><h3>{title}</h3><p>{body}</p></div>
+          ))}
+        </div>
       </div>
     </section>
   );

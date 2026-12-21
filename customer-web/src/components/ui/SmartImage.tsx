@@ -9,16 +9,17 @@ interface Props {
   eager?: boolean;
 }
 
-/** Lazy image that gracefully falls back to a local placeholder if the source is missing. */
+/** Keep image failure local to its current source; use bundled fallbacks. */
 export default function SmartImage({ src, fallback, alt, className, eager }: Props) {
-  const [failed, setFailed] = useState(!src);
+  const [failed, setFailed] = useState<string | null>(null);
+  const current = src && failed !== src ? src : fallback;
   return (
     <img
-      src={failed || !src ? fallback : src}
+      src={current}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => { if (src && current !== fallback) setFailed(src); }}
       className={cx('h-full w-full object-cover', className)}
     />
   );

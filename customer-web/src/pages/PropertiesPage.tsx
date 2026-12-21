@@ -8,10 +8,12 @@ import type { ListingType, PropertyFilters } from '../api/types';
 import PropertyCard from '../components/properties/PropertyCard';
 import { GridSkeleton } from '../components/ui/Skeletons';
 import OfflineBanner from '../components/ui/OfflineBanner';
+import { PHOTOS } from '../lib/assets';
 
 const PAGE_SIZE = 12;
 const BEDS = [1, 2, 3, 4, 5];
 const PRICE_STEPS = [250000, 500000, 750000, 1000000, 1500000, 2500000, 5000000];
+const RENT_STEPS = [1500, 2500, 3500, 5000, 7500, 10000, 15000];
 const fmt = (n: number) => `$${n >= 1_000_000 ? `${n / 1_000_000}M` : `${n / 1000}k`}`;
 
 export default function PropertiesPage() {
@@ -46,12 +48,14 @@ export default function PropertiesPage() {
     const next = new URLSearchParams(sp);
     if (v) next.set(k, v);
     else next.delete(k);
+    if (k === 'listing') { next.delete('min'); next.delete('max'); }
     if (k !== 'page') next.delete('page'); // any filter change returns to page 1
     setSp(next, { replace: true });
   };
 
   const items = data?.items ?? [];
   const active = [...sp.keys()].length > 0;
+  const priceSteps = sp.get('listing') === 'rent' ? RENT_STEPS : PRICE_STEPS;
   const totalPages = data?.totalPages ?? 1;
   const page = filters.page ?? 1;
   const goPage = (n: number) => {
@@ -60,16 +64,18 @@ export default function PropertiesPage() {
   };
 
   return (
-    <div className="container-x pb-24 pt-32">
-      <p className="eyebrow">Collection</p>
-      <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Properties</h1>
-      <p className="mt-3 max-w-xl text-muted">Fictional demo inventory — not real, available listings.</p>
+    <div className="properties-page">
+      <section className="interior-banner collection-banner">
+        <img src={PHOTOS.villa} alt="Contemporary villa and landscaped pool" />
+        <div className="container-x"><p className="eyebrow">The Skyline collection</p><h1>Find a place<br />to <em>call your own.</em></h1><p>Explore the fictional Miami demo inventory.</p></div>
+      </section>
+      <div className="container-x properties-content">
 
       <form
         role="search"
         aria-label="Filter properties"
         onSubmit={(e) => e.preventDefault()}
-        className="mt-10 grid gap-3 rounded-3xl border border-white/10 bg-deep p-5 sm:grid-cols-2 lg:grid-cols-7"
+        className="property-filters grid gap-3 sm:grid-cols-2 lg:grid-cols-7"
       >
         <label className="text-xs text-muted lg:col-span-2">
           Search
@@ -104,7 +110,7 @@ export default function PropertiesPage() {
           Min price
           <select className="field mt-1" value={sp.get('min') ?? ''} onChange={(e) => set('min', e.target.value)}>
             <option value="">No min</option>
-            {PRICE_STEPS.map((p) => (
+            {priceSteps.map((p) => (
               <option key={p} value={p}>
                 {fmt(p)}
               </option>
@@ -115,7 +121,7 @@ export default function PropertiesPage() {
           Max price
           <select className="field mt-1" value={sp.get('max') ?? ''} onChange={(e) => set('max', e.target.value)}>
             <option value="">No max</option>
-            {PRICE_STEPS.map((p) => (
+            {priceSteps.map((p) => (
               <option key={p} value={p}>
                 {fmt(p)}
               </option>
@@ -150,7 +156,7 @@ export default function PropertiesPage() {
             <p className="text-sm text-muted">
               {data?.total ?? items.length} {(data?.total ?? items.length) === 1 ? 'property' : 'properties'}
             </p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="collection-grid">
               {items.map((p, i) => (
                 <PropertyCard key={p.id} property={p} fallbackIndex={i} />
               ))}
@@ -188,6 +194,7 @@ export default function PropertiesPage() {
             )}
           </div>
         )}
+      </div>
       </div>
     </div>
   );

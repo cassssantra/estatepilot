@@ -1,37 +1,22 @@
-/** Agency credibility content. Fictional by design — no invented verifiable claims about real firms. */
-const STATS = [
-  { value: 'Fictional', label: 'Demo agency' },
-  { value: 'Miami', label: 'Market focus' },
-  { value: 'AI-assisted', label: 'Concierge service' },
-];
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { PHOTOS } from '../../lib/assets';
 
 export default function AboutSection() {
   return (
-    <section className="container-x pb-24 pt-8" aria-labelledby="about-heading">
-      <div className="grid gap-10 rounded-[2rem] border border-white/10 bg-deep p-8 sm:p-12 lg:grid-cols-2">
-        <div>
-          <p className="eyebrow">About Skyline Realty</p>
-          <h2 id="about-heading" className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Considered service, modern tools.
-          </h2>
-          <p className="mt-5 leading-relaxed text-muted">
-            Skyline Realty is an imagined Miami boutique agency created for this demo. It pairs a human-style
-            advisory approach with an AI concierge that handles first questions, shortlists homes from the
-            agency inventory and arranges private visits.
-          </p>
-          <p className="mt-4 leading-relaxed text-muted">
-            The assistant never invents listings, prices or availability — it explains what the Skyline system
-            returns, and it asks before collecting any personal details.
-          </p>
+    <section className="about-editorial" aria-labelledby="about-heading">
+      <div className="container-x about-grid">
+        <div className="about-photo">
+          <img src={PHOTOS.interior} alt="Sunlit contemporary home with natural materials and open-plan living" loading="lazy" />
+          <div className="about-photo-inset"><img src={PHOTOS.night} alt="Miami city skyline at night" loading="lazy" /></div>
         </div>
-        <dl className="grid content-center gap-6 sm:grid-cols-3 lg:grid-cols-1">
-          {STATS.map((s) => (
-            <div key={s.label} className="border-l border-gold/50 pl-5">
-              <dt className="text-xs uppercase tracking-widest text-muted">{s.label}</dt>
-              <dd className="mt-1 text-2xl font-bold">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="about-copy">
+          <p className="eyebrow">The Skyline approach</p>
+          <h2 id="about-heading">A better way<br />to come <em>home.</em></h2>
+          <p>Skyline Realty brings the care of a boutique agency together with the precision of modern technology. Get a shortlist matched to your lifestyle, explore the details, and request a private visit — all in one place.</p>
+          <p className="text-sm text-muted">Skyline is a fictional agency created to demonstrate an AI-assisted real estate experience. Recommendations and visits use the demo system.</p>
+          <Link className="editorial-link" to="/concierge">Start a conversation <ArrowUpRight size={18} aria-hidden /></Link>
+        </div>
       </div>
     </section>
   );

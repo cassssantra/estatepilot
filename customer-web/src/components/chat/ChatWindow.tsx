@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw, SendHorizontal, Sparkles, WifiOff } from 'lucide-react';
 import { useChat } from './ChatContext';
 import type { ChatMessage, Slot } from '../../api/types';
 import { appointmentStatusLabel, formatPrice, formatSlotDay, formatSlotTime, slotTzName, cx } from '../../lib/format';
 import SmartImage from '../ui/SmartImage';
-import { ASSETS } from '../../lib/assets';
+import { listingImage, propertyPhoto } from '../../lib/assets';
 import BookingForm from '../booking/BookingForm';
 
 const STARTERS = [
@@ -85,14 +85,14 @@ function Bubble({ m, conversationId, onRetry }: { m: ChatMessage; conversationId
       <div
         className={cx(
           'max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed',
-          mine ? 'bg-electric text-white' : 'bg-slate text-warm',
+          mine ? 'chat-bubble-user' : 'chat-bubble-ai',
         )}
       >
         <p className="whitespace-pre-wrap">{m.content}</p>
 
         {m.recommendations && m.recommendations.length > 0 && (
           <ul className="mt-3 space-y-3">
-            {m.recommendations.map((p, i) => (
+            {m.recommendations.map((p) => (
               <li key={p.id}>
                 <Link
                   to={`/properties/${encodeURIComponent(p.id)}`}
@@ -100,13 +100,14 @@ function Bubble({ m, conversationId, onRetry }: { m: ChatMessage; conversationId
                 >
                   <div className="h-16 w-20 shrink-0 overflow-hidden rounded-lg">
                     <SmartImage
-                      src={p.images[0]}
-                      fallback={ASSETS.featured[i % ASSETS.featured.length].placeholder}
-                      alt={p.title}
+                      src={listingImage(p.images[0])}
+                      fallback={propertyPhoto(p)}
+                      alt={p.isDemo ? 'Illustrative residence' : p.title}
                     />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{p.title}</p>
+                    {p.isDemo && <p className="text-[10px] text-muted">Illustrative photo</p>}
                     <p className="text-sm font-bold text-gold">{formatPrice(p.price, p.listingType)}</p>
                     <p className="truncate text-xs text-muted">
                       {[p.bedrooms != null && `${p.bedrooms} bd`, p.bathrooms != null && `${p.bathrooms} ba`, p.areaSqft != null && `${p.areaSqft.toLocaleString()} sqft`]
@@ -144,10 +145,12 @@ function Bubble({ m, conversationId, onRetry }: { m: ChatMessage; conversationId
 export default function ChatWindow({ className }: { className?: string }) {
   const { messages, sending, send, retryLast, conversationId, reset } = useChat();
   const [text, setText] = useState('');
+  const inputId = useId();
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
+    const scroller = endRef.current?.parentElement;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
   }, [messages, sending]);
 
   function submit(e: FormEvent) {
@@ -159,11 +162,12 @@ export default function ChatWindow({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cx('flex min-h-0 flex-col', className)}>
+    <div className={cx('chat-window flex min-h-0 flex-col', className)}>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite" aria-busy={sending}>
         {messages.length === 0 && (
           <div className="space-y-4 py-6 text-center">
-            <Sparkles className="mx-auto h-7 w-7 text-gold" aria-hidden />
+            <div className="concierge-orb chat-orb"><Sparkles size={28} aria-hidden /></div>
+            <h3 className="chat-welcome">How can we help you find home?</h3>
             <p className="text-sm text-muted">
               Tell me what you are looking for. Property suggestions and visit times come straight from the
               Skyline Realty demo system.
@@ -173,7 +177,8 @@ export default function ChatWindow({ className }: { className?: string }) {
                 <button
                   key={s}
                   onClick={() => void send(s)}
-                  className="rounded-xl border border-white/10 px-3 py-2 text-left text-sm text-warm transition hover:border-electric hover:bg-electric/10"
+                  disabled={sending}
+                  className="chat-starter"
                 >
                   {s}
                 </button>
@@ -202,11 +207,11 @@ export default function ChatWindow({ className }: { className?: string }) {
 
       <form onSubmit={submit} className="border-t border-white/10 p-3">
         <div className="flex items-center gap-2">
-          <label htmlFor="chat-input" className="sr-only">
+          <label htmlFor={inputId} className="sr-only">
             Message the concierge
           </label>
           <input
-            id="chat-input"
+            id={inputId}
             className="field"
             placeholder="Describe your ideal home…"
             value={text}
@@ -221,7 +226,7 @@ export default function ChatWindow({ className }: { className?: string }) {
         <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
           <span>AI assistant · demo data only, not real listings.</span>
           {messages.length > 0 && (
-            <button type="button" onClick={reset} className="underline hover:text-warm">
+            <button type="button" disabled={sending} onClick={reset} className="underline hover:text-warm">
               New conversation
             </button>
           )}
